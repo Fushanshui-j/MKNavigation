@@ -8,13 +8,13 @@ open class MKNavigationController: UINavigationController {
 
     open var navigationConfiguration: MKNavigationConfiguration { .init() }
 
-    open var defaultNavigationBarAppearance: UINavigationBarAppearance {
+    @objc dynamic open var defaultNavigationBarAppearance: UINavigationBarAppearance {
         let appearance = UINavigationBarAppearance()
         appearance.configureWithDefaultBackground()
         return appearance
     }
 
-    open func applyNavigationAppearance() {
+    @objc dynamic open func applyNavigationAppearance() {
         let appearance = defaultNavigationBarAppearance
         navigationBar.standardAppearance = appearance
         navigationBar.scrollEdgeAppearance = appearance
@@ -116,7 +116,7 @@ extension UIViewController {
     }
 
     /// 使用系统导航栏的返回按钮时,页面可以通过 didTapBacktrack 拦截点击事件,默认实现 navigationController?.popViewController(animated: true)
-    @objc open func didTapBacktrack() {
+    @objc dynamic open func didTapBacktrack() {
         navigationController?.popViewController(animated: true)
     }
 }
