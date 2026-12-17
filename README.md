@@ -2,6 +2,31 @@
 
 UIKit 导航栏显示、返回按钮和交互式返回手势管理。支持 iOS 16 及以上，使用 Swift 6.2 工具链。
 
+## 运行完整示例
+
+```bash
+git clone https://github.com/Fushanshui-j/MKNavigation.git
+open MKNavigation/Example/MKNavigationExample.xcodeproj
+```
+
+用支持 Swift 6.2 的 Xcode 打开[示例工程](Example/MKNavigationExample.xcodeproj)，选择 **MKNavigationExample** 和 iOS 16 或更高版本的 iPhone 模拟器，按 **⌘R**。工程直接引用仓库内的组件源码。首次解析第三方依赖时需要联网，真机运行还需选择签名团队。
+
+[查看完整示例源码](Example/Example.swift) · 集成到已有 App 时，只需参考页面和调用逻辑，保留自己项目的 App 入口。
+
+<img src="Docs/Example.jpg" width="280" alt="MKNavigation 示例在 iPhone 模拟器中的运行效果">
+
+### 操作步骤与预期结果
+
+从「导航实验室」选择一个入口。三行共用同一个详情控制器，差别来自 push 前设置的两个协议属性。
+
+| 页面 | 先尝试 | 再尝试 |
+| --- | --- | --- |
+| 标准返回 | 从左边缘滑动一小段后取消 | 再次滑动完成返回，确认根页能继续 push |
+| 禁用侧滑 | 直接滑动应留在详情 | 点「开启侧滑」，再次滑动返回 |
+| 隐藏导航栏 | 查看顶部是否仍有系统栏 | 关闭侧滑后用「返回列表」退出 |
+
+`Routes` 负责设置初始状态。`MKExamplePage` 在用户点击后先切换 isSwipeBackEnabled，再调用 `refreshPageConfiguration()`。隐藏导航栏时保留页面内的退出按钮。iOS 26 及以上还可以从内容区域开始手势，对比关闭侧滑前后的行为。
+
 ## 集成
 
 ### Swift Package Manager
@@ -24,41 +49,7 @@ pod 'MKNavigation', :git => 'https://github.com/Fushanshui-j/MKNavigation.git', 
 
 执行 `pod install` 后打开工作区。两种方式任选其一。
 
-## 运行案例 · 验证侧滑与按钮返回
-
-以下步骤使用 UIKit App。将 [MKExample.swift](Example/MKExample.swift) 加入应用 target，在 SceneDelegate 已创建 UIWindow、调用 makeKeyAndVisible() 之前设置根控制器。示例文件没有独立的 Xcode 工程，每次只加入当前组件的示例。
-
-```swift
-window?.rootViewController = mkExample()
-```
-
-示例会直接压入第二页。为了让两页容易区分，可把示例中创建 nav 的那一行改成下面四行，并在创建 MKExamplePage 后给它设置标题和背景色。
-
-```swift
-let root = UIViewController()
-root.title = "首页"
-root.view.backgroundColor = .systemBackground
-let nav = MKNavigationController(rootViewController: root)
-```
-
-将原来的 `nav.pushViewController(MKExamplePage(), animated: false)` 替换为以下代码。
-
-```swift
-let page = MKExamplePage()
-page.title = "详情"
-page.view.backgroundColor = .secondarySystemBackground
-nav.pushViewController(page, animated: false)
-```
-
-| 修改 MKExamplePage 后重新启动 | 验证方法 |
-| --- | --- |
-| 保持默认值 | 详情页可见返回箭头，边缘侧滑被禁用，点击箭头返回首页 |
-| 将 isSwipeBackEnabled 改为 true | 从左侧滑动一小段再取消，仍停留在详情页。再次完整滑动返回首页 |
-| 保持允许侧滑，将 navigationBarVisibility 改为 .hidden | 详情页隐藏导航栏，取消侧滑后仍隐藏，完成返回后首页恢复显示 |
-
-隐藏导航栏并禁用侧滑时，页面需要自行提供返回入口。iOS 26 及以上还应验证内容区域的返回手势。
-
-### 自定义导航策略
+## 自定义导航策略
 
 下面的子类保留底栏，并将返回按钮动作交给页面。将示例中的导航控制器类型替换为 MKDemoNavigationController 即可对比。底栏效果需要在 UITabBarController 中观察。
 
@@ -105,34 +96,6 @@ final class DraftPage: UIViewController, MKSwipeBackProviding {
 | `installsBackAction` | true | 为没有自定义动作且未隐藏返回键的非根页面补充动作 |
 
 如果看到两个返回入口，先检查是否同时配置了自定义左侧箭头和系统返回按钮。`pageDelegate` 同时管理边缘返回与 iOS 26 起的内容区域返回。根页面、转场期间以及禁止侧滑的页面都不能发起新的返回手势。
-
-## 示例源码与扩展点
-
-通过子类覆盖 defaultNavigationBarAppearance 设置主题，覆盖 navigationConfiguration 调整返回按钮、是否注入 backAction 和底栏隐藏策略。页面遵循 MKSwipeBackProviding 和 MKNavigationBarVisibilityProviding 即可控制侧滑和显隐。动态修改后调用 refreshPageConfiguration()。
-
-pageDelegate 是公开只读的 MKNavigationDelegate 实例。导航控制器在 viewDidLoad 中把它设为导航代理和返回手势代理。请保留这些关联，避免破坏转场取消后的状态恢复。自定义返回按钮时可关闭 installsBackAction。
-
-[示例源码](Example/MKExample.swift)
-
-```swift
-import UIKit
-import MKNavigation
-
-final class MKExamplePage: UIViewController, MKSwipeBackProviding, MKNavigationBarVisibilityProviding {
-    var isSwipeBackEnabled: Bool { false }
-    var navigationBarVisibility: MKNavigationBarVisibility { .visible }
-}
-
-@MainActor func mkExample() -> MKNavigationController {
-    let nav = MKNavigationController(rootViewController: UIViewController())
-    nav.loadViewIfNeeded()
-    let delegate: MKNavigationDelegate = nav.pageDelegate
-    assert(nav.delegate === delegate)
-    nav.pushViewController(MKExamplePage(), animated: false)
-    nav.refreshPageConfiguration()
-    return nav
-}
-```
 
 ## 作者与许可
 
