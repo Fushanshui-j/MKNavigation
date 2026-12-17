@@ -2,25 +2,27 @@
 
 UIKit 导航栏显示、返回按钮和交互式返回手势管理。支持 iOS 16 及以上，使用 Swift 6.2 工具链。
 
-## 远端接入
+## 集成
 
-在 Xcode 的 Add Package Dependencies 中输入 `https://github.com/Fushanshui-j/MKNavigation.git`，选择 Branch 并填写 `master`，把 `MKNavigation` 产品添加到应用 target。
+### Swift Package Manager
 
-使用 CocoaPods 时，将以下声明放进 Podfile 的应用 target，执行 `pod install` 后打开工作区。多个组件共用的依赖只声明一次。
+在 Xcode 的 Add Package Dependencies 中输入 `https://github.com/Fushanshui-j/MKNavigation.git`，选择分支 `master`，将 `MKNavigation` 添加到 App Target。手写 Package.swift 时，分别加入以下两项。
+
+```swift
+// Package.dependencies
+.package(url: "https://github.com/Fushanshui-j/MKNavigation.git", branch: "master")
+
+// target.dependencies
+.product(name: "MKNavigation", package: "MKNavigation")
+```
+
+### CocoaPods
 
 ```ruby
 pod 'MKNavigation', :git => 'https://github.com/Fushanshui-j/MKNavigation.git', :branch => 'master'
 ```
 
-## 本地接入
-
-Swift Package Manager 在 Xcode 选择 Add Package Dependencies → Add Local，选择本目录，将 MKNavigation 添加到应用目标。
-
-CocoaPods 在应用 target 中加入以下内容，按实际目录调整路径并执行 `pod install`。
-
-```ruby
-pod 'MKNavigation', :path => '../MKNavigation'
-```
+执行 `pod install` 后打开工作区。两种方式任选其一。
 
 ## 运行案例 · 验证侧滑与按钮返回
 
