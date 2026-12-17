@@ -44,7 +44,7 @@ open class MKNavigationController: UINavigationController {
         topViewController
     }
 
-    open override func viewDidLoad() {
+    @objc dynamic open override func viewDidLoad() {
         super.viewDidLoad()
 
         applyNavigationAppearance()
@@ -64,21 +64,21 @@ open class MKNavigationController: UINavigationController {
         pageDelegate.updatePopGestureState()
     }
 
-    open override func viewDidAppear(_ animated: Bool) {
+    @objc dynamic open override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
 
         guard transitionCoordinator == nil else { return }
         pageDelegate.syncAfterAppearance()
     }
 
-    open override func pushViewController(_ viewController: UIViewController, animated: Bool) {
+    @objc dynamic open override func pushViewController(_ viewController: UIViewController, animated: Bool) {
         let isRoot = viewControllers.isEmpty
         viewController.configureMKBackButton(navigationConfiguration, isRoot: isRoot)
         viewController.hidesBottomBarWhenPushed = !isRoot && navigationConfiguration.hidesBottomBarWhenPushed
         super.pushViewController(viewController, animated: animated)
     }
 
-    open override func setViewControllers(_ viewControllers: [UIViewController], animated: Bool) {
+    @objc dynamic open override func setViewControllers(_ viewControllers: [UIViewController], animated: Bool) {
         for (index, page) in viewControllers.enumerated() {
             page.configureMKBackButton(navigationConfiguration, isRoot: index == 0)
         }
