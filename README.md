@@ -73,6 +73,37 @@ final class MKDemoNavigationController: MKNavigationController {
 
 `pageDelegate` 对外只读。调用 `loadViewIfNeeded()` 后，可以用 `nav.delegate === nav.pageDelegate` 检查代理绑定。页面配置动态变化时优先调用 `nav.refreshPageConfiguration()`，避免手动触发 willShow 或 didShow。
 
+## 按页面配置返回行为
+
+导航控制器决定整栈默认策略，具体页面通过协议提供当前状态。下面的编辑页在存在未保存修改时禁用侧滑，保存完成后恢复。两个方法在页面位于栈顶且转场完成时调用。
+
+```swift
+import UIKit
+import MKNavigation
+
+final class DraftPage: UIViewController, MKSwipeBackProviding {
+    private var dirty = false
+    var isSwipeBackEnabled: Bool { !dirty }
+
+    func setDirty(_ value: Bool) {
+        dirty = value
+        (navigationController as? MKNavigationController)?.refreshPageConfiguration()
+    }
+}
+```
+
+禁用侧滑不会禁用返回按钮。若未保存内容也需要拦截点击，请为页面配置 `navigationItem.backAction` 并在确认后执行 pop。组件安装默认动作时会保留已有的 backAction。
+
+| 配置 | 默认值 | 生效范围 |
+| --- | --- | --- |
+| `backButtonDisplayMode` | `.minimal` | 上一页的 navigationItem 决定下一页返回文字 |
+| `hidesBottomBarWhenPushed` | true | push 非根页面时设置 |
+| `largeTitleDisplayMode` | `.never` | 创建导航栈或压入页面时设置 |
+| `leftItemsSupplementBackButton` | true | 左侧业务按钮可与系统返回按钮并存 |
+| `installsBackAction` | true | 为没有自定义动作且未隐藏返回键的非根页面补充动作 |
+
+如果看到两个返回入口，先检查是否同时配置了自定义左侧箭头和系统返回按钮。`pageDelegate` 同时管理边缘返回与 iOS 26 起的内容区域返回。根页面、转场期间以及禁止侧滑的页面都不能发起新的返回手势。
+
 ## 示例源码与扩展点
 
 通过子类覆盖 defaultNavigationBarAppearance 设置主题，覆盖 navigationConfiguration 调整返回按钮、是否注入 backAction 和底栏隐藏策略。页面遵循 MKSwipeBackProviding 和 MKNavigationBarVisibilityProviding 即可控制侧滑和显隐。动态修改后调用 refreshPageConfiguration()。

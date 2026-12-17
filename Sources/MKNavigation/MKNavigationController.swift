@@ -22,6 +22,28 @@ open class MKNavigationController: UINavigationController {
         navigationBar.compactScrollEdgeAppearance = appearance
     }
 
+    open override var supportedInterfaceOrientations: UIInterfaceOrientationMask {
+        if let topVC = topViewController {
+            return topVC.supportedInterfaceOrientations
+        }
+        return .portrait
+    }
+
+    open override var preferredInterfaceOrientationForPresentation: UIInterfaceOrientation {
+        if let topVC = topViewController {
+            return topVC.preferredInterfaceOrientationForPresentation
+        }
+        return .unknown
+    }
+
+    open override var childForStatusBarHidden: UIViewController? {
+        topViewController
+    }
+
+    open override var childForStatusBarStyle: UIViewController? {
+        topViewController
+    }
+
     open override func viewDidLoad() {
         super.viewDidLoad()
 
