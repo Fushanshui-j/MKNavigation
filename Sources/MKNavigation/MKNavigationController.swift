@@ -22,28 +22,6 @@ open class MKNavigationController: UINavigationController {
         navigationBar.compactScrollEdgeAppearance = appearance
     }
 
-    open override var supportedInterfaceOrientations: UIInterfaceOrientationMask {
-        if let topVC = topViewController {
-            return topVC.supportedInterfaceOrientations
-        }
-        return .portrait
-    }
-
-    open override var preferredInterfaceOrientationForPresentation: UIInterfaceOrientation {
-        if let topVC = topViewController {
-            return topVC.preferredInterfaceOrientationForPresentation
-        }
-        return .unknown
-    }
-
-    open override var childForStatusBarHidden: UIViewController? {
-        topViewController
-    }
-
-    open override var childForStatusBarStyle: UIViewController? {
-        topViewController
-    }
-
     @objc dynamic open override func viewDidLoad() {
         super.viewDidLoad()
 
@@ -94,10 +72,34 @@ open class MKNavigationController: UINavigationController {
     }
 }
 
+extension UINavigationController {
+    open override var supportedInterfaceOrientations: UIInterfaceOrientationMask {
+        if let topVC = topViewController {
+            return topVC.supportedInterfaceOrientations
+        }
+        return .portrait
+    }
+
+    open override var preferredInterfaceOrientationForPresentation: UIInterfaceOrientation {
+        if let topVC = topViewController {
+            return topVC.preferredInterfaceOrientationForPresentation
+        }
+        return .unknown
+    }
+
+    open override var childForStatusBarHidden: UIViewController? {
+        topViewController
+    }
+
+    open override var childForStatusBarStyle: UIViewController? {
+        topViewController
+    }
+}
+
 extension UIViewController {
     /// 配置当前页面导航栏返回按钮
     /// - Parameter isRoot: 是否导航栏的 rootViewController
-    fileprivate func configureMKBackButton(_ config: MKNavigationConfiguration, isRoot: Bool) {
+    public func configureMKBackButton(_ config: MKNavigationConfiguration, isRoot: Bool) {
         navigationItem.largeTitleDisplayMode = config.largeTitleDisplayMode
         navigationItem.backButtonDisplayMode = config.backButtonDisplayMode
         let identifier = UIAction.Identifier("mk.navigation.back")
